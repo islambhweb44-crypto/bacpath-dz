@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bacpath-pro-v2-netfirst-6';
+const CACHE_NAME = 'bacpath-pro-v2-netfirst-7';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {

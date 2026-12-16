@@ -337,7 +337,7 @@
       main, .container.main-wrap { padding-bottom: 32px !important; }
     }
     /* Hide duplicate Gemini button in AI header */
-    #ai-config-btn { display: none !important; }
+    #ai-config-btn, #open-api { display: none !important; }
 
   
     /* V4 Polish: Hide bulky Gemini bar in AI tab, polish task delete & modal buttons */
@@ -2686,8 +2686,9 @@
           const subjs = streamsObj[streamKey].subjects;
           const doneMap = (window.state && window.state.doneUnits) || {};
           barsBox.innerHTML = subjs.slice(0, 6).map(s => {
-            const units = s.units || [];
-            const doneCount = units.filter(u => doneMap[u.id]).length;
+            const units = (typeof SYLLABUS_UNITS !== 'undefined' && SYLLABUS_UNITS[s.id]) ? SYLLABUS_UNITS[s.id] : (s.units || []);
+            const uProg = (window.state && window.state.unitProgress) || {};
+            const doneCount = units.filter(u => (uProg[u.id] >= 2) || doneMap[u.id]).length;
             const pct = units.length ? Math.round((doneCount / units.length) * 100) : 0;
             const coef = s.coef || 1;
             totalW += coef;
@@ -2833,9 +2834,11 @@
         const unitProg = (window.state && window.state.unitProgress) || {};
         const ranked = [];
         stObj.subjects.forEach(s => {
-          (s.units || []).forEach(u => {
-            const isDone = !!doneMap[u.id] || unitProg[u.id] === 2;
-            const gap = isDone ? 0.1 : (unitProg[u.id] === 1 ? 0.5 : 1.0);
+          const unitsList = (typeof SYLLABUS_UNITS !== 'undefined' && SYLLABUS_UNITS[s.id]) ? SYLLABUS_UNITS[s.id] : (s.units || []);
+          unitsList.forEach(u => {
+            const progVal = unitProg[u.id] || 0;
+            const isDone = !!doneMap[u.id] || progVal >= 3;
+            const gap = isDone ? 0.1 : (progVal === 2 ? 0.35 : progVal === 1 ? 0.65 : 1.0);
             const coef = s.coef || s.coeff || 1;
             const score = Number((coef * gap).toFixed(2));
             if (gap > 0.1) ranked.push({ subj: s.name, coef, title: u.title, score });
@@ -2935,6 +2938,63 @@
       }
 
       setTimeout(() => { safeRenderRadar(); renderStreamTeachers(); syncGemSet(); }, 300);
+    })();
+
+</script>
+<script>
+
+    // V5 Smart Local AI Upgrade (Site Help + Student Advice + Subject Guidance)
+    (function() {
+      const prevAi = window.localAi;
+      window.localAi = function(q) {
+        const s = (q || '').trim().toLowerCase();
+        const k = (window.state && window.state.stream) || 'sci';
+        const stObj = (typeof STREAMS !== 'undefined') ? STREAMS[k] : null;
+        const stName = stObj ? stObj.name : 'البكالوريا';
+
+        // 1) Site explanation / help
+        if (s.includes('موقع') || s.includes('تفهمني') || s.includes('كيف أستعمل') || s.includes('كيف استخدم') || s.includes('أقسام') || s.includes('تطبيق')) {
+          return {
+            text: 'دليلك السريع لاستعمال مسار البكالوريا بفعالية:',
+            html: '<div class="soft-box" style="font-size:13px; line-height:1.7;">' +
+              '• <strong>مساري:</strong> يعرض تقدمك الإجمالي ومواد شعبتك.<br/>' +
+              '• <strong>الوحدات:</strong> ابدأ باختبار المكتسبات، ثم علّم كل وحدة (فهمت ← حللت تمارين ← متقن).<br/>' +
+              '• <strong>التقويم والمهام (📅):</strong> رتّب مهام يومك ومواعيد فروضك ومؤقت بومودورو.<br/>' +
+              '• <strong>الحفظ والبكالوريات:</strong> راجع بطاقات FSRS وحل المواضيع مع مصحح المنهجية.<br/>' +
+              '• <strong>المعدل (📊) والإعدادات (⚙):</strong> احسب معدلك وشاهد تحليل أخطائك، أو اربط مفتاح Gemini للردود الحرة.' +
+              '</div>'
+          };
+        }
+
+        // 2) Opinion / advice / motivation / how to start
+        if (s.includes('رأيك') || s.includes('رايك') || s.includes('نصيحة') || s.includes('كيف أبدأ') || s.includes('كيف ابدأ') || s.includes('تعب') || s.includes('ضغط')) {
+          const topSubj = (stObj && stObj.subjects && stObj.subjects[0]) ? stObj.subjects[0].name : 'المادة الأساسية';
+          return {
+            text: 'رأيي العملي لك كطالب في ' + stName + ':',
+            html: '<div class="soft-box" style="font-size:13px; line-height:1.7;">' +
+              '1. <strong>ابدأ بالأعلى معاملاً:</strong> ركّز يومياً على «' + topSubj + '» ولا تؤجلها.<br/>' +
+              '2. <strong>قاعدة 25 دقيقة:</strong> شغّل مؤقت بومودورو في التقويم لوحدة واحدة فقط دون تشتت.<br/>' +
+              '3. <strong>اكتب الأخطاء:</strong> بعد كل تمرين، سجّل سبب الخطأ في «مصحح المنهجية» لتفاديه في البكالوريا.' +
+              '</div>'
+          };
+        }
+
+        // 3) Check if prevAi handles specific subjects/plans; if it falls back to generic welcome, replace with helpful smart fallback
+        if (typeof prevAi === 'function') {
+          const res = prevAi(q);
+          if (res && res.text && !res.text.includes('اطلب مني:')) return res;
+        }
+
+        return {
+          text: 'أنت في شعبة ' + stName + ' — إليك ما أستطيع مساعدتك فيه فوراً:',
+          html: '<div class="soft-box" style="font-size:13px; line-height:1.7;">' +
+            '• اكتب <strong>«خطة»</strong> لبناء برنامج مراجعة لأعلى مواد شعبتك معاملاً.<br/>' +
+            '• اكتب <strong>«مخطط الدوال»</strong> أو <strong>«مخطط الميكانيك»</strong> أو <strong>«مخطط الفلسفة»</strong>.<br/>' +
+            '• اكتب <strong>«تفهمني في الموقع»</strong> لشرح جميع الأدوات.<br/>' +
+            '• وللأسئلة المفتوحة والشرح المفصّل، أضف مفتاح <strong>Gemini المجاني</strong> من ⚙ الإعدادات.' +
+            '</div>'
+        };
+      };
     })();
 
 </script>
