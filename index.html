@@ -304,6 +304,12 @@
       .nav-desktop { order: 0; flex-basis: auto; }
     }
 
+  
+    /* V2.3 Fix: Hide duplicate .nav-mobile & ensure modals sit above sticky header */
+    .nav-mobile { display: none !important; }
+    .modal-bg { z-index: 200 !important; padding: 16px !important; overflow-y: auto !important; }
+    .modal-box { max-height: 85vh !important; overflow-y: auto !important; position: relative; }
+
   </style>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#3b82f6" />
@@ -528,7 +534,7 @@
           <div class="muted" style="margin-top:4px;">وتيرة متوازنة (3–4 ساعات/يوم): <strong>الفيزياء يومياً</strong> (تثبيت المكتسبات والوحدات الأولى) + <strong>العلوم الطبيعية والرياضيات بالتناوب</strong> يوماً بيوم.</div>
         </div>
         <form id="v2-cal-form" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-          <input id="v2-cal-date" type="date" class="input" style="min-width:140px;" required />
+          <input id="v2-cal-date" type="date" dir="ltr" class="input" style="min-width:140px;" required />
           <input id="v2-cal-title" type="text" class="input" style="flex:1; min-width:180px;" placeholder="أضف موعد فرض، اختبار، أو هدف..." required />
           <button type="submit" class="btn-primary">+ إضافة موعد</button>
         </form>
@@ -2597,7 +2603,7 @@
           }
         }
       }
-      setTimeout(() => { renderCal(); syncAiGreeting(); }, 100);
+      setTimeout(() => { renderCal(); syncAiGreeting(); }, 250); setTimeout(syncAiGreeting, 700);
       document.addEventListener('click', (e) => {
         if (e.target && e.target.closest && e.target.closest('[data-stream]')) {
           setTimeout(syncAiGreeting, 80);
