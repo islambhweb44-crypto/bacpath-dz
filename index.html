@@ -365,6 +365,17 @@
     .unit-card .status-pill, .unit-card [data-status] { font-size: 11px !important; padding: 4px 8px !important; min-height: 28px !important; }
     .unit-card .unit-actions button { min-height: 36px !important; font-size: 12px !important; padding: 6px 8px !important; }
 
+  
+    /* V7 Pro UI Polish: Micro-interactions & 14-day forgetting pill */
+    .btn-primary, .btn-ghost, .chip-btn, .pill { transition: transform 0.12s ease, opacity 0.15s ease; }
+    .btn-primary:active, .btn-ghost:active, .chip-btn:active { transform: scale(0.97); }
+    .v7-stale-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px;
+      background: rgba(245, 158, 11, 0.14); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.35);
+      margin-top: 6px;
+    }
+
   </style>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#3b82f6" />
@@ -458,14 +469,11 @@
           <div id="v2-gem-settings-st" class="muted" style="font-size:11px; margin-top:6px;"></div>
         </div>
 
-        <div class="soft-box">
-          <div style="font-weight:800; font-size:14px; margin-bottom:4px;">حفظ واستعادة تقدمك</div>
-          <p class="muted" style="font-size:12px; margin-bottom:10px;">احتفظ بنسخة من وحداتك ومهامك وبطاقاتك لنقلها لأي هاتف أو متصفح آخر.</p>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <details class="soft-box" style="padding:10px 14px;"><summary style="cursor:pointer; font-weight:700; font-size:13px;">☁️ حفظ ونقل البيانات (تلقائي محلياً + نسخة احتياطية)</summary><div style="margin-top:10px;"><p class="muted" style="font-size:12px; margin-bottom:8px;">تقدمك يُحفظ تلقائياً في المتصفح مع حماية الذاكرة. لنقله لهاتف آخر:</p><div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button id="export-backup" class="btn-primary" style="flex:1;">⬇ حفظ نسخة التقدم</button>
             <label class="btn-ghost" style="flex:1; cursor:pointer;">⬆ استعادة نسخة<input id="import-backup" type="file" accept=".json" style="display:none;" /></label>
           </div>
-        </div>
+        </div></details>
         <button id="reset-all-data" class="btn-ghost" style="color:#e11d48; border-color:rgba(225,29,72,0.3);">تصفير كل التقدم والبدء من جديد</button>
       </div>
     </div>
@@ -1938,7 +1946,8 @@
       list.innerHTML = '';
 
       if (examCat === 'interactive_ex') {
-        const exs = INTERACTIVE_EXERCISES.filter(x => examSubject === 'all' || x.sub === examSubject);
+        const streamSubIds = new Set(subs.map(s => s.id));
+        const exs = INTERACTIVE_EXERCISES.filter(x => (examSubject === 'all' ? streamSubIds.has(x.sub) : x.sub === examSubject));
         const itemsToShow = exs.length ? exs : INTERACTIVE_EXERCISES;
         itemsToShow.forEach(ex => {
           const card = document.createElement('div');
@@ -2887,7 +2896,8 @@
         ];
         let spec = [];
         if (k === 'sci') spec = ['• <strong>العلوم الطبيعية:</strong> الأستاذ شاوش فقط', '• <strong>الفيزياء:</strong> الأستاذ عبد اللطيف فقط', '• <strong>الرياضيات:</strong> الأستاذ محمد للرياضيات فقط'];
-        else if (k === 'math' || k === 'tech') spec = ['• <strong>الرياضيات:</strong> الأستاذ محمد للرياضيات فقط', '• <strong>الفيزياء:</strong> الأستاذ عبد اللطيف فقط', '• <strong>التكنولوجيا:</strong> أ. كناز زكرياء / أ. فيلالي'];
+        else if (k === 'math') spec = ['• <strong>الرياضيات:</strong> الأستاذ محمد للرياضيات فقط', '• <strong>الفيزياء:</strong> الأستاذ عبد اللطيف فقط', '• <strong>العلوم الطبيعية:</strong> الأستاذ شاوش فقط'];
+        else if (k === 'tech') spec = ['• <strong>التكنولوجيا:</strong> أ. كناز زكرياء / أ. فيلالي', '• <strong>الرياضيات:</strong> الأستاذ محمد للرياضيات فقط', '• <strong>الفيزياء:</strong> الأستاذ عبد اللطيف فقط'];
         else if (k === 'gestion') spec = ['• <strong>المحاسبة:</strong> الأستاذ عبد الفتاح', '• <strong>الاقتصاد والقانون:</strong> الأستاذ عباشي', '• <strong>الرياضيات:</strong> الأستاذ محمد للرياضيات فقط'];
         else spec = ['• <strong>مواد التخصص:</strong> وفق الأساتذة المعتمدين في التبويب'];
         box.innerHTML = '<div style="font-weight:800; font-size:13px; margin-bottom:4px;">🎓 الأساتذة المعتمدون لشعبتك</div><div class="muted">' + [...spec, ...common].join('<br/>') + '</div>';
@@ -3135,6 +3145,52 @@
       });
 
       setTimeout(() => { populatePomoSubj(); renderStudyTime(); }, 300);
+    })();
+
+</script>
+<script>
+
+    // V6.1 Persistent Storage Protection
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+
+</script>
+<script>
+
+    // V7 Smart 14-Day Forgetting Tracker
+    (function() {
+      const FOURTEEN_DAYS = 14 * 24 * 60 * 60 * 1000;
+      document.addEventListener('click', (e) => {
+        const stBtn = e.target && e.target.closest && e.target.closest('[data-unit-id][data-status]');
+        if (stBtn && window.state) {
+          const uid = stBtn.getAttribute('data-unit-id');
+          window.state.v7UnitTouch = window.state.v7UnitTouch || {};
+          window.state.v7UnitTouch[uid] = Date.now();
+          if (typeof saveState === 'function') saveState();
+        }
+      });
+
+      function markStaleUnits() {
+        if (!window.state || !window.state.v7UnitTouch) return;
+        const now = Date.now();
+        document.querySelectorAll('.unit-card').forEach(card => {
+          const btn = card.querySelector('[data-unit-id]');
+          if (!btn) return;
+          const uid = btn.getAttribute('data-unit-id');
+          const prog = (window.state.unitProgress && window.state.unitProgress[uid]) || 0;
+          const last = window.state.v7UnitTouch[uid];
+          const oldPill = card.querySelector('.v7-stale-pill');
+          if (oldPill) oldPill.remove();
+          if (prog >= 3 && last && (now - last) > FOURTEEN_DAYS) {
+            const p = document.createElement('div');
+            p.className = 'v7-stale-pill';
+            p.textContent = '🔔 تحتاج مراجعة سريعة (مرّ +14 يوماً)';
+            card.appendChild(p);
+          }
+        });
+      }
+      setInterval(markStaleUnits, 2000);
     })();
 
 </script>
