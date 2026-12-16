@@ -1,0 +1,19 @@
+{
+  "name": "مسار البكالوريا | BacPath Pro",
+  "short_name": "مسار البكالوريا",
+  "description": "منصة ذكية شاملة لتحضير بكالوريا الجزائر 2027 لجميع الشعب",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#111215",
+  "theme_color": "#3b82f6",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23111215'/%3E%3Cpath d='M96 44L32 76l64 32 64-32-64-32zM52 94v34c0 16 20 28 44 28s44-12 44-28V94' fill='none' stroke='%233b82f6' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

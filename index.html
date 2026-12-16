@@ -283,7 +283,30 @@
     details.v2-collapse > summary { cursor: pointer; list-style: none; font-weight: 800; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
     details.v2-collapse > summary::-webkit-details-marker { display: none; }
     .v2-util-bar { display: none !important; }
+
+    /* V2 Permanent Overlap & Dashboard Polish */
+    .header { position: sticky; top: 0; z-index: 60; height: auto !important; }
+    .header-inner { height: auto !important; min-height: 56px; padding: 10px 0 !important; flex-wrap: wrap !important; gap: 10px !important; }
+    .nav-wrap, .tabs-bar, .scroll-pills { position: relative; z-index: 10; }
+    @media (max-width: 640px) {
+      .header { position: relative !important; }
+      .header-inner { justify-content: space-between; }
+    }
+  
+    /* V2.1 Clean Responsive Header (Zero Overlap) */
+    .header { position: sticky !important; top: 0; z-index: 60; background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 8px 0 !important; }
+    .header-inner { display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; height: auto !important; min-height: 48px !important; padding: 2px 0 !important; }
+    .nav-desktop { display: flex !important; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; max-width: 100%; padding-bottom: 2px; order: 3; flex-basis: 100%; }
+    .nav-desktop::-webkit-scrollbar { display: none; }
+    .nav-desktop .nav-btn { white-space: nowrap; flex-shrink: 0; font-size: 13px; padding: 6px 12px; }
+    .header-tools { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+    @media (min-width: 1024px) {
+      .nav-desktop { order: 0; flex-basis: auto; }
+    }
+
   </style>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#3b82f6" />
 </head>
 <body>
 
@@ -324,7 +347,7 @@
   <div id="account-modal" class="modal-bg">
     <div class="modal-box" style="max-width:460px;">
       <div class="row-between" style="margin-bottom:12px;">
-        <h3 style="font-size:17px; font-weight:800;">ملف التلميذ والنسخ الاحتياطي</h3>
+        <h3 style="font-size:17px; font-weight:800;">الإعدادات والحساب</h3>
         <button id="close-account" class="btn-ghost" style="min-height:36px; padding:4px 10px;">✕</button>
       </div>
       <div class="stack" style="gap:12px;">
@@ -335,6 +358,21 @@
             <button id="save-acc-name" class="btn-primary">حفظ</button>
           </div>
         </div>
+        
+        <div class="soft-box" style="font-size:12px; line-height:1.7;">
+          <div style="font-weight:800; font-size:13px; margin-bottom:4px;">🎓 الأساتذة المعتمدون (الدروس والمكتسبات)</div>
+          <div class="muted">
+            • <strong>العلوم الطبيعية:</strong> الأستاذ شاوش فقط<br/>
+            • <strong>الفيزياء:</strong> الأستاذ عبد اللطيف فقط<br/>
+            • <strong>الرياضيات:</strong> الأستاذ محمد للرياضيات فقط<br/>
+            • <strong>الشريعة:</strong> أ. بوسعادي / د. شمس الدين حماش<br/>
+            • <strong>الأدب العربي:</strong> أ. حيقون أسامة / أ. خالد حماش<br/>
+            • <strong>الفلسفة:</strong> الأستاذ عادل مقرود<br/>
+            • <strong>التاريخ والجغرافيا:</strong> أ. محمد العروق / أ. بورنان<br/>
+            • <strong>الإنجليزية والفرنسية:</strong> منصوري / أمين (وSally للفرنسية)
+          </div>
+        </div>
+
         <div class="soft-box">
           <div style="font-weight:800; font-size:14px; margin-bottom:4px;">حفظ واستعادة تقدمك</div>
           <p class="muted" style="font-size:12px; margin-bottom:10px;">احتفظ بنسخة من وحداتك ومهامك وبطاقاتك لنقلها لأي هاتف أو متصفح آخر.</p>
@@ -383,6 +421,7 @@
       <nav class="nav-desktop">
         <button data-tab="today" class="nav-btn active">مساري</button>
         <button data-tab="units" class="nav-btn">الوحدات</button>
+        <button data-tab="plan" class="nav-btn">التقويم والمهام</button>
         <button data-tab="cards" class="nav-btn">بطاقات الحفظ</button>
         <button data-tab="exams" class="nav-btn">البكالوريات</button>
         <button data-tab="ai" class="nav-btn">المساعد</button>
@@ -390,7 +429,7 @@
       </nav>
 
       <div class="header-tools">
-        <button id="open-account" class="chip-btn" title="ملفي والنسخ الاحتياطي">حسابي</button>
+        <button id="open-account" class="chip-btn" title="الإعدادات والنسخ الاحتياطي">⚙ الإعدادات</button>
         <button id="open-stream" class="chip-btn">الشعبة</button>
         <div class="theme-switch">
           <button data-theme="auto" class="theme-btn" title="تلقائي">تلقائي</button>
@@ -471,6 +510,31 @@
         </div>
       </div>
 
+      
+    </section>
+
+    <!-- TAB: CALENDAR, TASKS & SMART PLAN -->
+    <section id="tab-plan" class="tab-panel stack hidden">
+      <div class="card">
+        <div class="row-between" style="margin-bottom:10px;">
+          <div>
+            <h2 style="font-size:17px; font-weight:800;">🗓️ التقويم والمواعيد المهمة</h2>
+            <p class="muted">خطة العطلة الشتوية ومواعيد الفروض والاختبارات الرسمية</p>
+          </div>
+          <span class="badge">BAC 2027</span>
+        </div>
+        <div class="soft-box" style="margin-bottom:12px; font-size:13px; line-height:1.7;">
+          <strong>❄️ برنامج العطلة الشتوية (18 ديسمبر – 2 يناير):</strong>
+          <div class="muted" style="margin-top:4px;">وتيرة متوازنة (3–4 ساعات/يوم): <strong>الفيزياء يومياً</strong> (تثبيت المكتسبات والوحدات الأولى) + <strong>العلوم الطبيعية والرياضيات بالتناوب</strong> يوماً بيوم.</div>
+        </div>
+        <form id="v2-cal-form" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <input id="v2-cal-date" type="date" class="input" style="min-width:140px;" required />
+          <input id="v2-cal-title" type="text" class="input" style="flex:1; min-width:180px;" placeholder="أضف موعد فرض، اختبار، أو هدف..." required />
+          <button type="submit" class="btn-primary">+ إضافة موعد</button>
+        </form>
+        <div id="v2-cal-list" class="stack" style="gap:8px;"></div>
+      </div>
+
       <!-- Smart Weekly Plan Generator -->
       <div class="card">
         <div class="row-between" style="margin-bottom:10px;">
@@ -497,11 +561,11 @@
       </div>
 
       <!-- Collapsible Focus & Daily Tasks -->
-      <details class="card" style="padding:16px 20px;">
-        <summary style="cursor:pointer; font-weight:800; font-size:15px; display:flex; align-items:center; justify-content:space-between; list-style:none;">
+      <div class="card" style="padding:16px 20px;">
+        <div class="row-between" style="margin-bottom:4px;">
           <span>⏱ مؤقت التركيز والمهام اليومية</span>
           <span class="badge" id="summary-tasks-badge">اختياري</span>
-        </summary>
+        </div>
         <div class="stack" style="margin-top:16px;">
           <div class="soft-box">
             <div class="row-between">
@@ -528,7 +592,7 @@
             <ul id="task-list" style="list-style:none; display:flex; flex-direction:column; gap:8px;"></ul>
           </div>
         </div>
-      </details>
+      </div>
     
       <!-- V2: Coefficient-Weighted Priority Radar & 48h Guaranteed Points -->
       <div class="card" id="v2-priority-radar" style="border-color:var(--accent-border);">
@@ -550,10 +614,31 @@
           </ul>
         </div>
       </div>
+    
     </section>
+
 
     <!-- TAB 2: OFFICIAL SYLLABUS UNITS -->
     <section id="tab-units" class="tab-panel stack hidden">
+
+      <!-- V2.2 Prerequisites Diagnostic Gate -->
+      <div class="card" id="v2-diag-card">
+        <div class="row-between" style="margin-bottom:8px;">
+          <div>
+            <h2 style="font-size:16px; font-weight:800;">🩺 اختبار المكتسبات القبلية السريع</h2>
+            <p class="muted">تشخيص فوري قبل الوحدات الأولى (فيزياء، رياضيات، علوم) مع توجيه للأساتذة المعتمدين</p>
+          </div>
+          <button id="v2-diag-toggle" class="btn-primary" style="min-height:36px; font-size:13px;">ابدأ التشخيص (6 أسئلة)</button>
+        </div>
+        <div id="v2-diag-body" class="hidden" style="margin-top:12px;">
+          <div id="v2-diag-questions" class="stack" style="gap:10px;"></div>
+          <div style="display:flex; gap:8px; margin-top:12px; align-items:center;">
+            <button id="v2-diag-submit" class="btn-primary">عرض التشخيص والتوصية</button>
+            <div id="v2-diag-result" class="muted" style="font-size:13px; font-weight:700;"></div>
+          </div>
+        </div>
+      </div>
+
       <div class="card">
         <div class="row-between" style="margin-bottom:12px;">
           <div>
@@ -713,6 +798,16 @@
     <!-- TAB 5: AI MENTOR -->
     <section id="tab-ai" class="tab-panel hidden">
       <div class="card chat-wrap">
+        <div class="soft-box row-between" style="padding:10px 12px; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+          <div style="font-size:12px;">
+            <strong>⚡ ذكاء Gemini المباشر:</strong>
+            <span id="v2-gemini-status" class="muted">يعمل بالوضع المحلي دون مفتاح</span>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center; flex:1; min-width:200px; justify-content:flex-end;">
+            <input id="v2-gemini-key-inline" type="password" class="input" style="min-height:34px; font-size:12px; max-width:210px;" placeholder="ألصق مفتاح Gemini API المجاني..." />
+            <button id="v2-gemini-save-inline" class="btn-primary" style="min-height:34px; font-size:12px; padding:0 12px;">ربط</button>
+          </div>
+        </div>
         <div class="chat-head">
           <div>
             <div style="font-weight:800; font-size:15px;">المساعد الذكي والمخططات</div>
@@ -783,6 +878,58 @@
           </div>
         </div>
       </div>
+    
+      <!-- Official BAC Grading Breakdown -->
+      <div class="card">
+        <div class="row-between" style="margin-bottom:10px;">
+          <div>
+            <h2 style="font-size:17px; font-weight:800;">📊 دليل التنقيط الرسمي في البكالوريا</h2>
+            <p class="muted">توزيع الـ 20 نقطة ونقاط المنهجية التي تصنع الفارق في التصحيح الوزاري</p>
+          </div>
+          <span class="badge">20 / 20</span>
+        </div>
+        <div class="grid-2" style="gap:10px;">
+          <div class="soft-box" style="font-size:13px; line-height:1.65;">
+            <strong>⚛️ العلوم الفيزيائية:</strong>
+            <div class="muted">13ن تمارين نظرية وحسابية + 7ن التمرين التجريبي. كتابة القانون الحرفي (+0.25–0.50)، الجملة والمرجع (-0.50 إذا نسيت)، والوحدة الدولية (-0.25).</div>
+          </div>
+          <div class="soft-box" style="font-size:13px; line-height:1.65;">
+            <strong>🧬 علوم الطبيعة والحياة:</strong>
+            <div class="muted">التمرين 1 (5ن استرجاع) + التمرين 2 (7ن استدلال) + التمرين 3 (8ن مسعى علمي). النص العلمي: مقدمة (0.75) + عرض (1.25) + خاتمة (0.50).</div>
+          </div>
+          <div class="soft-box" style="font-size:13px; line-height:1.65;">
+            <strong>📐 الرياضيات:</strong>
+            <div class="muted">4 إلى 5 تمارين (الدوال 7ن، المتتاليات 4ن، الاحتمالات 4ن، الأعداد المركبة 5ن). التبرير اللفظي لشروط المبرهنات إلزامي لأخذ العلامة الكاملة.</div>
+          </div>
+          <div class="soft-box" style="font-size:13px; line-height:1.65;">
+            <strong>⚖️ الفلسفة واللغات والشريعة:</strong>
+            <div class="muted">الفلسفة: 4 محطات × 5ن (20ن). الشريعة: الشاهد + الحكم + المقصد. التاريخ والجغرافيا: تقديم الوثيقة + التفسير + الاستخلاص.</div>
+          </div>
+        </div>
+      </div>
+
+    
+      <!-- V2.2 Analytics & Performance Dashboard -->
+      <div class="card" id="v2-analytics-card">
+        <div class="row-between" style="margin-bottom:12px;">
+          <div>
+            <h2 style="font-size:17px; font-weight:800;">📈 لوحة التحليلات والأداء الذكية</h2>
+            <p class="muted">توزيع إتقانك حسب المعاملات، تحليل أسباب الأخطاء، والمعدل التقديري</p>
+          </div>
+          <span class="badge" id="v2-pred-score">التقدير: -- / 20</span>
+        </div>
+        <div class="grid-2" style="gap:12px;">
+          <div class="soft-box">
+            <div style="font-weight:800; font-size:13px; margin-bottom:8px;">📊 توازن الإتقان مقابل المعامل</div>
+            <div id="v2-subj-bars" class="stack" style="gap:8px;"></div>
+          </div>
+          <div class="soft-box">
+            <div style="font-weight:800; font-size:13px; margin-bottom:8px;">🔍 تحليل أسباب ضياع النقاط</div>
+            <div id="v2-err-stats" class="stack" style="gap:6px; font-size:13px;"></div>
+          </div>
+        </div>
+      </div>
+
     </section>
 
   </main>
@@ -1865,6 +2012,22 @@
       if (q.includes('تحليل علاماتي')) {
         return { text: q + '\n\nالقاعدة الذهبية: رفع علامتك بنقطتين في مادة معاملها 6 يضيف **12 نقطة** كاملة لمجموعك (حوالي +0.40 في المعدل العام). ابدأ بهذه المواد فورًا في خريطة الوحدات.', html: '' };
       }
+            if (s.includes('علوم') || s.includes('بروتين') || s.includes('انزيم') || s.includes('مناعة')) {
+        return { text: 'إليك خلاصة المنهجية في **علوم الطبيعة والحياة**:', html: mindMap('منهجية الإجابة في العلوم الطبيعية', [{t:'1. التحليل (بلا «لأن»)', i:['تعريف الوثيقة','تفكيك المعطيات','استنتاج مباشر']},{t:'2. التفسير', i:['ربط النتيجة بالآلية البيولوجية','تغير البنية أو التثبيط']},{t:'3. النص العلمي (2.5ن)', i:['مقدمة بسؤال (0.75)','عرض بالكلمات المفتاحية (1.25)','خاتمة حاسمة (0.50)']}]) };
+      }
+      if (s.includes('تاريخ') || s.includes('جغرافيا') || s.includes('حرب') || s.includes('ثورة') || s.includes('اجتماعيات')) {
+        return { text: 'إليك منهجية **التاريخ والجغرافيا** لنيل العلامة الكاملة:', html: mindMap('منهجية الاجتماعيات', [{t:'1. المقال (4ن)', i:['مقدمة موجزة','عرض على شكل مطّات نقطية','خاتمة واضحة']},{t:'2. التعليق على الجداول', i:['تقديم الوثيقة','التباين العام','التعليل الاقتصادي والاستخلاص']}]) };
+      }
+      if (s.includes('شريعة') || s.includes('إسلامية') || s.includes('مقاصد') || s.includes('ربا')) {
+        return { text: 'قواعد الإجابة النموذجية في **العلوم الإسلامية**:', html: mindMap('العلوم الإسلامية', [{t:'1. الشاهد', i:['آية قرآنية أو حديث صحيح مضبوط']},{t:'2. الأحكام والفوائد', i:['الحكم يبدأ بـ وجوب/تحريم/جواز','الفوائد منفصلة عن الأحكام']}]) };
+      }
+      if (s.includes('عربية') || s.includes('شعر') || s.includes('إعراب') || s.includes('لغات') || s.includes('فرنسية') || s.includes('إنجليزية')) {
+        return { text: 'إليك مفاتيح الإجابة في **اللغات والأدب العربي**:', html: mindMap('منهجية اللغات والأدب', [{t:'1. البناء الفكري', i:['التعليل مع التمثيل من النص','عدم النسخ الحرفي في اللغات']},{t:'2. التقويم النقدي', i:['خصائص المدرسة','ذكر 3 شعراء','مظاهر التجديد']}]) };
+      }
+      if (s.includes('تقدم') || s.includes('معدل') || s.includes('نسبة') || s.includes('أولوية')) {
+        const p = computeOverallProgress();
+        return { text: `تقدمك الحالي في **${getStream().name}** هو **${p.pct}%**، ومواظبتك **${state.streak} يوم**. ركّز اليوم على أعلى مادة معامل لم تُنجزها بعد أو راجع بطاقات الحفظ المستحقة.` };
+      }
       return { text: `مرحبًا بك في شعبة **${getStream().name}**! اطلب مني:\n• "خطة مراجعة حسب الوحدات المتبقية"\n• "ارسم مخططًا لدرس الدوال" أو "الميكانيك" أو "الفلسفة"`, html: '' };
     }
 
@@ -2351,11 +2514,197 @@
       document.getElementById('fc-med')?.addEventListener('click', () => updateFSRS(3));
       document.getElementById('fc-know')?.addEventListener('click', () => updateFSRS(4));
 
+      
+      // Inline Gemini API Key binding
+      const gIn = document.getElementById('v2-gemini-key-inline');
+      const gBtn = document.getElementById('v2-gemini-save-inline');
+      const gSt = document.getElementById('v2-gemini-status');
+      function refreshGemUi() {
+        if (!gSt) return;
+        const hasKey = !!(window.state && state.apiKey);
+        gSt.textContent = hasKey ? 'متصل بـ Gemini 2.5 Flash ✓' : 'يعمل بالوضع المحلي (أضف مفتاح Gemini للردود الحرة)';
+        if (gIn && hasKey && !gIn.value) gIn.value = '••••••••••••';
+      }
+      refreshGemUi();
+      gBtn?.addEventListener('click', () => {
+        const val = (gIn?.value || '').trim();
+        if (!val || val.startsWith('••')) return;
+        if (window.state) {
+          state.apiKey = val;
+          if (typeof saveState === 'function') saveState();
+          refreshGemUi();
+        }
+      });
+
       // Service Worker Registration
       if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
     })();
   </script>
+<script>
+
+    // V2.1 Calendar & Events Persistence + AI Stream Greeting Sync
+    (function() {
+      const DEFAULT_EVENTS = [
+        { id: 'ev-winter', date: '2026-12-18', title: 'انطلاق خطة العطلة الشتوية (فيزياء يومياً + علوم/رياضيات بالتناوب)' },
+        { id: 'ev-winter-end', date: '2027-01-02', title: 'تقييم ختام العطلة الشتوية وحل حولية شاملة' },
+        { id: 'ev-bac', date: '2027-06-13', title: 'امتحان شهادة البكالوريا الرسمي 2027' }
+      ];
+      function renderCal() {
+        const box = document.getElementById('v2-cal-list');
+        if (!box) return;
+        const userEvs = (window.state && Array.isArray(window.state.v2Events)) ? window.state.v2Events : [];
+        const all = [...DEFAULT_EVENTS, ...userEvs].sort((a,b) => a.date.localeCompare(b.date));
+        box.innerHTML = all.map(ev => {
+          const isCustom = !String(ev.id).startsWith('ev-');
+          return '<div class="soft-box row-between" style="padding:10px 12px; font-size:13px;">' +
+            '<div><span class="badge" style="margin-left:8px;">' + ev.date + '</span><strong>' + ev.title.replace(/</g,'&lt;') + '</strong></div>' +
+            (isCustom ? '<button data-del-ev="' + ev.id + '" class="btn-ghost" style="min-height:28px; padding:2px 8px; font-size:12px;">✕</button>' : '') +
+            '</div>';
+        }).join('');
+        box.querySelectorAll('[data-del-ev]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!window.state) return;
+            window.state.v2Events = (window.state.v2Events || []).filter(x => x.id !== btn.getAttribute('data-del-ev'));
+            if (typeof saveState === 'function') saveState();
+            renderCal();
+          });
+        });
+      }
+      document.getElementById('v2-cal-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const d = document.getElementById('v2-cal-date')?.value;
+        const t = document.getElementById('v2-cal-title')?.value?.trim();
+        if (!d || !t) return;
+        if (window.state) {
+          window.state.v2Events = window.state.v2Events || [];
+          window.state.v2Events.push({ id: 'u-' + Date.now(), date: d, title: t });
+          if (typeof saveState === 'function') saveState();
+        }
+        document.getElementById('v2-cal-title').value = '';
+        renderCal();
+      });
+
+      // Sync AI welcome message stream name
+      function syncAiGreeting() {
+        const meta = document.getElementById('header-meta')?.textContent?.trim() || 'علوم تجريبية';
+        const aiBox = document.getElementById('ai-messages');
+        if (aiBox && aiBox.firstElementChild) {
+          const txt = aiBox.firstElementChild.textContent || '';
+          if (txt.includes('أهلاً بك في')) {
+            aiBox.firstElementChild.innerHTML = 'أهلاً بك في <strong>' + meta + '</strong>! كيف أساعدك في وحداتك اليوم؟';
+          }
+        }
+      }
+      setTimeout(() => { renderCal(); syncAiGreeting(); }, 100);
+      document.addEventListener('click', (e) => {
+        if (e.target && e.target.closest && e.target.closest('[data-stream]')) {
+          setTimeout(syncAiGreeting, 80);
+        }
+      });
+    })();
+
+</script>
+<script>
+
+    // V2.2 Analytics Dashboard & Prerequisites Diagnostic
+    (function() {
+      function renderAnalytics() {
+        const barsBox = document.getElementById('v2-subj-bars');
+        const errBox = document.getElementById('v2-err-stats');
+        const predBadge = document.getElementById('v2-pred-score');
+        if (!barsBox || !errBox || !predBadge) return;
+
+        // Subject mastery bars from DOM or state
+        const streamKey = (window.state && window.state.stream) || 'sci';
+        const streamsObj = (typeof STREAMS !== 'undefined') ? STREAMS : null;
+        let totalW = 0, weightedPct = 0;
+        if (streamsObj && streamsObj[streamKey] && Array.isArray(streamsObj[streamKey].subjects)) {
+          const subjs = streamsObj[streamKey].subjects;
+          const doneMap = (window.state && window.state.doneUnits) || {};
+          barsBox.innerHTML = subjs.slice(0, 6).map(s => {
+            const units = s.units || [];
+            const doneCount = units.filter(u => doneMap[u.id]).length;
+            const pct = units.length ? Math.round((doneCount / units.length) * 100) : 0;
+            const coef = s.coef || 1;
+            totalW += coef;
+            weightedPct += pct * coef;
+            return '<div>' +
+              '<div class="row-between" style="font-size:12px; margin-bottom:3px;"><span>' + s.name + ' (م ' + coef + ')</span><strong>' + pct + '%</strong></div>' +
+              '<div style="height:7px; border-radius:99px; background:var(--border); overflow:hidden;"><div style="height:100%; width:' + pct + '%; background:var(--accent); border-radius:99px;"></div></div>' +
+              '</div>';
+          }).join('');
+        } else {
+          barsBox.innerHTML = '<div class="muted" style="font-size:12px;">سيظهر التوازن تلقائياً عند تعليم الوحدات المنجزة.</div>';
+        }
+
+        // Predicted BAC Score (base 9.5 + mastery boost up to 19.2)
+        const avgMastery = totalW ? (weightedPct / totalW) : 0;
+        const pred = (9.5 + (avgMastery / 100) * 9.5).toFixed(2);
+        predBadge.textContent = 'التقدير الحالي: ' + pred + ' / 20';
+
+        // Error journal analytics
+        const errs = (window.state && Array.isArray(window.state.v2Errors)) ? window.state.v2Errors : [];
+        if (!errs.length) {
+          errBox.innerHTML = '<div class="muted">لا توجد أخطاء مسجلة بعد. استخدم «مصحح المنهجية» في تبويب البكالوريات لتسجيل وتحليل نقاط الضعف.</div>';
+        } else {
+          const counts = {};
+          errs.forEach(e => { const k = e.reason || e.subject || 'منهجية عامة'; counts[k] = (counts[k] || 0) + 1; });
+          const sorted = Object.entries(counts).sort((a,b) => b[1] - a[1]);
+          const top = sorted[0];
+          errBox.innerHTML = sorted.slice(0, 4).map(([k, c]) => {
+            const p = Math.round((c / errs.length) * 100);
+            return '<div class="row-between"><span>' + String(k).replace(/</g,'&lt;') + '</span><strong>' + p + '% (' + c + ')</strong></div>';
+          }).join('') +
+          '<div style="margin-top:6px; padding-top:6px; border-top:1px solid var(--border); color:var(--accent-text); font-weight:700;">💡 الأولوية: ركّز على «' + String(top[0]).replace(/</g,'&lt;') + '» لأنها تمثل ' + Math.round((top[1]/errs.length)*100) + '% من أخطائك.</div>';
+        }
+      }
+
+      // Prerequisites Diagnostic Quiz
+      const DIAG_QS = [
+        { q: 'في الفيزياء: ما وحدة كمية المادة n في الجملة الدولية؟', opts: ['mol', 'g/mol', 'L'], ans: 0, subj: 'الفيزياء (الأستاذ عبد اللطيف)' },
+        { q: 'في الفيزياء: علاقة التركيز المولي C بكمية المادة n والحجم V هي:', opts: ['C = n × V', 'C = n / V', 'C = V / n'], ans: 1, subj: 'الفيزياء (الأستاذ عبد اللطيف)' },
+        { q: 'في الرياضيات: مشتقة الدالة ln(u(x)) هي:', opts: ["u'(x) / u(x)", "1 / u'(x)", "u(x) × u'(x)"], ans: 0, subj: 'الرياضيات (الأستاذ محمد)' },
+        { q: 'في الرياضيات: إذا كانت الدالة مستمرة ورتيبة تماماً على [a,b] و f(a)×f(b)<0 فإن المعادلة f(x)=0 تقبل:', opts: ['حلين على الأقل', 'حلاً وحيداً', 'لا تقبل حلولاً'], ans: 1, subj: 'الرياضيات (الأستاذ محمد)' },
+        { q: 'في العلوم الطبيعية: عند كتابة "التحليل" في البكالوريا يجب:', opts: ['ذكر السبب بـ "لأن"', 'وصف المعطيات بدقة دون تعليل', 'وضع الاستنتاج أولاً'], ans: 1, subj: 'العلوم الطبيعية (الأستاذ شاوش)' },
+        { q: 'في العلوم الطبيعية: عدد أجزاء النص العلمي الرسمي هو:', opts: ['عرض فقط', 'مقدمة بمشكل علمي + عرض + خاتمة', 'ملاحظة + فرضية'], ans: 1, subj: 'العلوم الطبيعية (الأستاذ شاوش)' }
+      ];
+
+      const dBtn = document.getElementById('v2-diag-toggle');
+      const dBody = document.getElementById('v2-diag-body');
+      const dQs = document.getElementById('v2-diag-questions');
+      if (dBtn && dBody && dQs) {
+        dQs.innerHTML = DIAG_QS.map((item, idx) =>
+          '<div class="soft-box" style="font-size:13px;">' +
+          '<div style="font-weight:700; margin-bottom:6px;">' + (idx + 1) + '. ' + item.q + '</div>' +
+          '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
+          item.opts.map((o, oi) => '<label style="cursor:pointer; display:flex; align-items:center; gap:4px;"><input type="radio" name="dq_' + idx + '" value="' + oi + '" /> ' + o + '</label>').join('') +
+          '</div></div>'
+        ).join('');
+        dBtn.addEventListener('click', () => dBody.classList.toggle('hidden'));
+        document.getElementById('v2-diag-submit')?.addEventListener('click', () => {
+          let score = 0; const weak = new Set();
+          DIAG_QS.forEach((item, idx) => {
+            const sel = document.querySelector('input[name="dq_' + idx + '"]:checked');
+            if (sel && parseInt(sel.value, 10) === item.ans) score++;
+            else weak.add(item.subj);
+          });
+          const resEl = document.getElementById('v2-diag-result');
+          if (resEl) {
+            resEl.innerHTML = 'النتيجة: ' + score + ' / ' + DIAG_QS.length + (weak.size ? ' — راجع مكتسبات: ' + Array.from(weak).join('، ') : ' — ممتاز! مكتسباتك جاهزة للوحدات.');
+          }
+        });
+      }
+
+      setTimeout(renderAnalytics, 150);
+      document.addEventListener('click', (e) => {
+        if (e.target && e.target.closest && (e.target.closest('[data-tab="calc"]') || e.target.closest('[data-stream]') || e.target.closest('#v2-method-btn'))) {
+          setTimeout(renderAnalytics, 100);
+        }
+      });
+    })();
+
+</script>
 </body>
 </html>
