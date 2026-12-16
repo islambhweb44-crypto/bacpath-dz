@@ -272,6 +272,17 @@
     .v2-util-bar { position: fixed; bottom: 14px; left: 14px; z-index: 90; display: flex; gap: 6px; align-items: center; background: var(--bg-card); border: 1px solid var(--border); padding: 5px 8px; border-radius: 999px; box-shadow: 0 6px 18px rgba(0,0,0,.35); font-size: 11px; }
     .v2-util-btn { background: transparent; border: 1px solid var(--border); color: var(--text); border-radius: 999px; padding: 3px 8px; cursor: pointer; font-family: inherit; font-size: 11px; font-weight: 700; }
     .v2-net-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-left: 4px; }
+
+    /* V2 Clean Charcoal & Header Fixes */
+    html.dark { --bg: #111215 !important; --bg-card: #181a1f !important; --bg-soft: #20232b !important; --border: #2a2e38 !important; }
+    .header { position: sticky; top: 0; z-index: 50; background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 10px 0 !important; }
+    .header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-title { font-size: 16px !important; line-height: 1.3 !important; white-space: nowrap; }
+    .today-subj-compact { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    details.v2-collapse > summary { cursor: pointer; list-style: none; font-weight: 800; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+    details.v2-collapse > summary::-webkit-details-marker { display: none; }
+    .v2-util-bar { display: none !important; }
   </style>
 </head>
 <body>
@@ -780,7 +791,7 @@
 
   <script>
     const STREAMS = {
-      sci: { id: 'sci', name: 'علوم تجريبية', color: '#0d9488', hover: '#0f766e', soft: 'rgba(13,148,136,0.11)', border: 'rgba(13,148,136,0.3)', lightTxt: '#0f766e', darkTxt: '#2dd4bf',
+      sci: { id: 'sci', name: 'علوم تجريبية', color: '#3b82f6', hover: '#2563eb', soft: 'rgba(59,130,246,0.12)', border: 'rgba(59,130,246,0.32)', lightTxt: '#2563eb', darkTxt: '#60a5fa',
         subjects: [
           { id: 'sciences', name: 'علوم الطبيعة والحياة', coef: 6 },
           { id: 'math', name: 'الرياضيات', coef: 5 },
@@ -1276,6 +1287,13 @@
     function saveState() { try { localStorage.setItem('bacpath_pro_v3', JSON.stringify(state)); } catch (e) {} }
 
     let state = loadState();
+    state.cardSchedule = state.cardSchedule || {};
+    state.unitProgress = state.unitProgress || {};
+    state.examResults = state.examResults || {};
+    state.marks = state.marks || {};
+    state.v2Errors = state.v2Errors || {};
+    state.v2Fsrs = state.v2Fsrs || {};
+    window.state = state;
     let activeUnitSub = null, examSubject = 'all', examCat = 'past';
     let fcCat = 'الكل', fcIndex = 0, fcFlipped = false;
 
@@ -1633,6 +1651,7 @@
       const now = Date.now();
       const rawList = allCards.filter(c => fcCat === 'الكل' || c.cat === fcCat);
       const list = [...rawList].sort((a, b) => {
+        state.cardSchedule = state.cardSchedule || {};
         const da = (state.cardSchedule[a.id] && state.cardSchedule[a.id].due) || 0;
         const db = (state.cardSchedule[b.id] && state.cardSchedule[b.id].due) || 0;
         return da - db;
