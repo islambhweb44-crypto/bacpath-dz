@@ -346,6 +346,25 @@
     #account-modal .btn-primary, #account-modal .btn-ghost { white-space: nowrap; min-height: 42px; }
     #v2-err-chips .chip-btn, [data-err-reason] { font-size: 11.5px !important; padding: 4px 10px !important; min-height: 30px !important; }
 
+  
+    /* V6 Lightweight UX: Clean Collapsible Accordions & Slim Unit Cards */
+    .v6-acc { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius, 14px); overflow: hidden; }
+    .v6-acc > summary {
+      cursor: pointer; list-style: none; padding: 14px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-weight: 800; font-size: 14.5px; user-select: none;
+    }
+    .v6-acc > summary::-webkit-details-marker { display: none; }
+    .v6-acc > summary::after { content: '▾'; font-size: 14px; color: var(--text-muted, #9ca3af); transition: transform 0.2s; }
+    .v6-acc[open] > summary::after { transform: rotate(180deg); }
+    .v6-acc[open] > summary { border-bottom: 1px solid var(--border); }
+    .v6-acc-body { padding: 14px 18px; }
+    .v6-acc-body > .card { border: none !important; padding: 0 !important; background: transparent !important; box-shadow: none !important; }
+    /* Slimmer unit cards */
+    .unit-card .status-pills { gap: 4px !important; }
+    .unit-card .status-pill, .unit-card [data-status] { font-size: 11px !important; padding: 4px 8px !important; min-height: 28px !important; }
+    .unit-card .unit-actions button { min-height: 36px !important; font-size: 12px !important; padding: 6px 8px !important; }
+
   </style>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#3b82f6" />
@@ -598,7 +617,7 @@
       </div>
 
       <!-- Smart Weekly Plan Generator -->
-      <div class="card">
+      <details class="v6-acc"><summary>📅 خطة الأسبوع الذكية</summary><div class="v6-acc-body"><div class="card">
         <div class="row-between" style="margin-bottom:10px;">
           <div>
             <h2 style="font-size:17px; font-weight:800;">📅 خطة الأسبوع الذكية</h2>
@@ -620,7 +639,7 @@
           <button id="generate-plan-btn" class="btn-primary" style="min-height:40px;">توليد الخطة</button>
         </div>
         <div id="weekly-plan-box" class="stack" style="gap:8px;"></div>
-      </div>
+      </div></div></details>
 
       <!-- Collapsible Focus & Daily Tasks -->
       <div class="card" style="padding:16px 20px;">
@@ -633,6 +652,9 @@
             <div class="row-between">
               <span style="font-weight:800; font-size:14px;">جلسة تركيز (بومودورو)</span>
               <span class="badge">الجلسات: <span id="pomo-count">0</span></span>
+            </div>
+            <div style="margin:8px 0 4px;">
+              <select id="v6-pomo-subj" class="input" style="min-height:36px; font-size:12.5px; padding:4px 10px;"></select>
             </div>
             <div id="pomo-time" class="timer-display">25:00</div>
             <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
@@ -657,7 +679,7 @@
       </div>
     
       <!-- V2: Coefficient-Weighted Priority Radar & 48h Guaranteed Points -->
-      <div class="card" id="v2-priority-radar" style="border-color:var(--accent-border);">
+      <details class="v6-acc"><summary>🎯 رادار الأولويات الموزون بالمعامل</summary><div class="v6-acc-body"><div class="card" id="v2-priority-radar" style="border-color:var(--accent-border);">
         <div class="row-between" style="margin-bottom:10px;">
           <div>
             <h2 style="font-size:16px; font-weight:800;">🎯 رادار الأولويات الموزون بالمعامل</h2>
@@ -675,7 +697,7 @@
             <li><strong>قوانين الورقة الرسمية:</strong> قلم أزرق/أسود فقط، ممنوع الماحي الأبيض (Tipp-Ex)، والترقيم الكسري للأوراق (<code>1/4</code>).</li>
           </ul>
         </div>
-      </div>
+      </div></div></details>
     
     </section>
 
@@ -757,7 +779,7 @@
     <!-- TAB 4: EXAMS BANK + EXAM SIMULATOR (NEW!) -->
     <section id="tab-exams" class="tab-panel stack hidden">
       <!-- Real Exam Timer Simulator -->
-      <div class="card" style="border-color:var(--accent-border);">
+      <details class="v6-acc"><summary>⏳ مؤقت محاكاة امتحان البكالوريا (قفل الموضوعين)</summary><div class="v6-acc-body"><div class="card" style="border-color:var(--accent-border);">
         <div class="row-between">
           <div>
             <h2 style="font-size:16px; font-weight:800;">⏳ مؤقت محاكاة امتحان البكالوريا</h2>
@@ -787,10 +809,10 @@
           </div>
           <span class="muted" style="font-size:11px;">🚫 بلا ماحي أبيض • قلم أزرق/أسود • ترقيم 1/4 • تأكد من Deg/Rad</span>
         </div>
-      </div>
+      </div></div></details>
 
       <!-- V2: Quick SI Unit Converter -->
-      <div class="card">
+      <details class="v6-acc"><summary>⚖️ محوّل الوحدات الدولية السريع (SI)</summary><div class="v6-acc-body"><div class="card">
         <div class="row-between" style="margin-bottom:8px;">
           <div>
             <h2 style="font-size:15px; font-weight:800;">⚖️ محوّل الوحدات الدولية السريع (SI)</h2>
@@ -809,10 +831,10 @@
           </select>
           <div id="v2-conv-out" class="badge" style="font-size:13px; padding:8px 12px;">0.25 L</div>
         </div>
-      </div>
+      </div></div></details>
 
       <!-- V2: 7-Subject Official BAC Methodology Grader & Error Journal -->
-      <div class="card">
+      <details class="v6-acc"><summary>📝 مصحح المنهجية الرسمية وسجل الأخطاء</summary><div class="v6-acc-body"><div class="card">
         <div class="row-between" style="margin-bottom:10px;">
           <div>
             <h2 style="font-size:16px; font-weight:800;">📝 مصحح المنهجية الرسمية (7 مواد) وسجل الأخطاء</h2>
@@ -841,7 +863,7 @@
         </div>
         <div id="v2-method-out" class="soft-box" style="margin-top:10px; font-size:13px;">جاهز لتقييم منهجية إجابتك.</div>
         <div id="v2-err-summary" class="muted" style="margin-top:8px; font-size:12px;"></div>
-      </div>
+      </div></div></details>
 
       <div class="card">
         <div class="row-between" style="margin-bottom:14px;">
@@ -928,7 +950,7 @@
               <div class="soft-box"><div class="muted">المعاملات</div><div id="calc-coef" style="font-weight:800; font-size:17px;">30</div></div>
             </div>
           </div>
-          <div class="card">
+          <details class="v6-acc"><summary>🎯 محاكي المعدل المستهدف</summary><div class="v6-acc-body"><div class="card">
             <h3 style="font-size:15px; font-weight:800; margin-bottom:6px;">🎯 محاكي المعدل المستهدف</h3>
             <p class="muted" style="margin-bottom:10px;">كم تحتاج في المواد المتبقية لتحقيق هدفك؟</p>
             <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
@@ -937,12 +959,12 @@
             </div>
             <div id="sim-out" class="soft-box" style="font-size:13px;"></div>
             <button id="calc-ai-boost" class="chip-btn" style="width:100%; min-height:40px;">✨ حلّل علاماتي واقترح خطة لرفع معدلي</button>
-          </div>
+          </div></div></details>
         </div>
       </div>
     
       <!-- Official BAC Grading Breakdown -->
-      <div class="card">
+      <details class="v6-acc"><summary>📊 دليل التنقيط الرسمي في البكالوريا</summary><div class="v6-acc-body"><div class="card">
         <div class="row-between" style="margin-bottom:10px;">
           <div>
             <h2 style="font-size:17px; font-weight:800;">📊 دليل التنقيط الرسمي في البكالوريا</h2>
@@ -968,11 +990,11 @@
             <div class="muted">الفلسفة: 4 محطات × 5ن (20ن). الشريعة: الشاهد + الحكم + المقصد. التاريخ والجغرافيا: تقديم الوثيقة + التفسير + الاستخلاص.</div>
           </div>
         </div>
-      </div>
+      </div></div></details>
 
     
       <!-- V2.2 Analytics & Performance Dashboard -->
-      <div class="card" id="v2-analytics-card">
+      <details class="v6-acc"><summary>📈 لوحة التحليلات والأداء وساعات الدراسة</summary><div class="v6-acc-body"><div class="card" id="v2-analytics-card">
         <div class="row-between" style="margin-bottom:12px;">
           <div>
             <h2 style="font-size:17px; font-weight:800;">📈 لوحة التحليلات والأداء الذكية</h2>
@@ -988,9 +1010,10 @@
           <div class="soft-box">
             <div style="font-weight:800; font-size:13px; margin-bottom:8px;">🔍 تحليل أسباب ضياع النقاط</div>
             <div id="v2-err-stats" class="stack" style="gap:6px; font-size:13px;"></div>
+            <div id="v6-study-time-box" style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border); font-size:12px;"></div>
           </div>
         </div>
-      </div>
+      </div></div></details>
 
     </section>
 
@@ -2995,6 +3018,123 @@
             '</div>'
         };
       };
+    })();
+
+</script>
+
+  <div id="v6-proof-modal" class="modal-bg">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="row-between" style="margin-bottom:10px;">
+        <h3 style="font-size:16px; font-weight:800;">✓ إثبات فهم الوحدة</h3>
+        <button id="v6-proof-close" class="btn-ghost" style="min-height:34px; padding:4px 10px;">✕</button>
+      </div>
+      <p class="muted" style="font-size:12.5px; margin-bottom:10px;">أجب عن هذا التحقق السريع لتثبيت إتقان الوحدة وحسابها في مواظبتك الحقيقية:</p>
+      <div id="v6-proof-q" class="soft-box" style="font-size:13px; margin-bottom:12px;"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="v6-proof-confirm" class="btn-primary" style="flex:1;">أجبت بثقة — تثبيت الإتقان ✓</button>
+        <button id="v6-proof-skip" class="btn-ghost" style="font-size:12px;">تجاوز</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+
+    // V6 Real Study Proof: Subject-linked Pomodoro + Study Hours + Quick Mastery Verification
+    (function() {
+      function populatePomoSubj() {
+        const sel = document.getElementById('v6-pomo-subj');
+        if (!sel || typeof STREAMS === 'undefined') return;
+        const k = (window.state && window.state.stream) || 'sci';
+        const subjs = (STREAMS[k] && STREAMS[k].subjects) || [];
+        sel.innerHTML = subjs.map(s => '<option value="' + s.name + '">مادة الجلسة: ' + s.name + '</option>').join('');
+      }
+
+      function renderStudyTime() {
+        const box = document.getElementById('v6-study-time-box');
+        if (!box) return;
+        const mins = (window.state && window.state.v6StudyMins) || {};
+        const entries = Object.entries(mins).filter(([, m]) => m > 0);
+        const realDays = (window.state && window.state.v6RealDays) ? window.state.v6RealDays.length : 0;
+        if (!entries.length) {
+          box.innerHTML = '<div class="muted">⏱ ساعات المراجعة المسجلة: 0د (اختر المادة في مؤقت بومودورو لتسجيل وقتك الفعلي).</div>';
+        } else {
+          box.innerHTML = '<strong>⏱ وقت المراجعة الفعلي (' + realDays + ' أيام مواظبة):</strong><div style="margin-top:4px;">' +
+            entries.map(([s, m]) => '<span class="badge" style="margin:2px;">' + s + ': ' + m + ' د</span>').join('') +
+            '</div>';
+        }
+      }
+
+      function logStudyMinutes(subj, minutes) {
+        if (!window.state) return;
+        window.state.v6StudyMins = window.state.v6StudyMins || {};
+        window.state.v6StudyMins[subj] = (window.state.v6StudyMins[subj] || 0) + minutes;
+        const today = new Date().toISOString().slice(0, 10);
+        window.state.v6RealDays = window.state.v6RealDays || [];
+        if (!window.state.v6RealDays.includes(today)) window.state.v6RealDays.push(today);
+        if (typeof saveState === 'function') saveState();
+        renderStudyTime();
+      }
+
+      // Watch pomo-count increments to credit selected subject
+      let lastPomoCount = null;
+      setInterval(() => {
+        const pcEl = document.getElementById('pomo-count');
+        if (!pcEl) return;
+        const val = parseInt(pcEl.textContent || '0', 10);
+        if (lastPomoCount !== null && val > lastPomoCount) {
+          const subj = document.getElementById('v6-pomo-subj')?.value || 'مراجعة عامة';
+          logStudyMinutes(subj, 25);
+        }
+        lastPomoCount = val;
+      }, 1500);
+
+      // Quick Mastery Proof Prompt when clicking "متقن"
+      const PROOF_PROMPTS = [
+        'هل تستطيع كتابة أهم قانون أو فكرة في هذه الوحدة غيباً مع وحدتها الدولية؟',
+        'هل حللت تمريناً واحداً على الأقل من حوليات البكالوريا حول هذه الوحدة دون النظر للحل؟',
+        'هل تعرّفت على الفخ الأكثر تكراراً في أسئلة هذه الوحدة؟'
+      ];
+      let pendingMasteryBtn = null;
+      document.addEventListener('click', (e) => {
+        const btn = e.target && e.target.closest && e.target.closest('[data-status="3"]');
+        if (btn && !btn.dataset.v6Verified) {
+          e.preventDefault();
+          e.stopPropagation();
+          pendingMasteryBtn = btn;
+          const qEl = document.getElementById('v6-proof-q');
+          if (qEl) qEl.textContent = PROOF_PROMPTS[Math.floor(Math.random() * PROOF_PROMPTS.length)];
+          document.getElementById('v6-proof-modal')?.classList.add('open');
+        }
+        if (e.target && e.target.closest && (e.target.closest('[data-stream]') || e.target.closest('[data-tab="calc"]') || e.target.closest('[data-tab="plan"]'))) {
+          setTimeout(() => { populatePomoSubj(); renderStudyTime(); }, 150);
+        }
+      }, true);
+
+      function completeMastery() {
+        document.getElementById('v6-proof-modal')?.classList.remove('open');
+        if (pendingMasteryBtn) {
+          pendingMasteryBtn.dataset.v6Verified = '1';
+          pendingMasteryBtn.click();
+          delete pendingMasteryBtn.dataset.v6Verified;
+          pendingMasteryBtn = null;
+        }
+      }
+      document.getElementById('v6-proof-confirm')?.addEventListener('click', () => {
+        const today = new Date().toISOString().slice(0, 10);
+        if (window.state) {
+          window.state.v6RealDays = window.state.v6RealDays || [];
+          if (!window.state.v6RealDays.includes(today)) window.state.v6RealDays.push(today);
+          if (typeof saveState === 'function') saveState();
+        }
+        completeMastery();
+      });
+      document.getElementById('v6-proof-skip')?.addEventListener('click', completeMastery);
+      document.getElementById('v6-proof-close')?.addEventListener('click', () => {
+        document.getElementById('v6-proof-modal')?.classList.remove('open');
+        pendingMasteryBtn = null;
+      });
+
+      setTimeout(() => { populatePomoSubj(); renderStudyTime(); }, 300);
     })();
 
 </script>
