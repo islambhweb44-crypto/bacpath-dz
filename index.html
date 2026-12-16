@@ -339,6 +339,13 @@
     /* Hide duplicate Gemini button in AI header */
     #ai-config-btn { display: none !important; }
 
+  
+    /* V4 Polish: Hide bulky Gemini bar in AI tab, polish task delete & modal buttons */
+    #tab-ai .card > div:first-child:has(#v2-gemini-key-inline) { display: none !important; }
+    #task-list button { border: 1px solid rgba(239, 68, 68, 0.35) !important; border-radius: 8px !important; padding: 4px 10px !important; font-size: 12px !important; min-height: 30px !important; }
+    #account-modal .btn-primary, #account-modal .btn-ghost { white-space: nowrap; min-height: 42px; }
+    #v2-err-chips .chip-btn, [data-err-reason] { font-size: 11.5px !important; padding: 4px 10px !important; min-height: 30px !important; }
+
   </style>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#3b82f6" />
@@ -407,7 +414,7 @@
           </div>
         </div>
 
-        <div class="soft-box" style="font-size:12px; line-height:1.7;">
+        <div id="v2-settings-teachers" class="soft-box" style="font-size:12px; line-height:1.7;">
           <div style="font-weight:800; font-size:13px; margin-bottom:4px;">🎓 الأساتذة المعتمدون (الدروس والمكتسبات)</div>
           <div class="muted">
             • <strong>العلوم الطبيعية:</strong> الأستاذ شاوش فقط<br/>
@@ -419,6 +426,17 @@
             • <strong>التاريخ والجغرافيا:</strong> أ. محمد العروق / أ. بورنان<br/>
             • <strong>الإنجليزية والفرنسية:</strong> منصوري / أمين (وSally للفرنسية)
           </div>
+        </div>
+
+        
+        <div class="soft-box">
+          <div style="font-weight:800; font-size:13px; margin-bottom:6px;">⚡ ربط ذكاء Gemini المباشر (اختياري)</div>
+          <p class="muted" style="font-size:12px; margin-bottom:8px;">يعمل المساعد محلياً مجاناً، ويمكنك إضافة مفتاح Gemini API للردود الحرة.</p>
+          <div style="display:flex; gap:8px;">
+            <input id="v2-gem-settings-in" type="password" class="input" style="flex:1; min-height:38px; font-size:12px;" placeholder="ألصق مفتاح Gemini API..." />
+            <button id="v2-gem-settings-btn" class="btn-primary" style="min-height:38px; padding:0 14px; font-size:12px;">ربط</button>
+          </div>
+          <div id="v2-gem-settings-st" class="muted" style="font-size:11px; margin-top:6px;"></div>
         </div>
 
         <div class="soft-box">
@@ -2798,6 +2816,125 @@
         document.getElementById('close-account')?.click();
         document.getElementById('open-stream')?.click();
       });
+    })();
+
+</script>
+<script>
+
+    // V4 Fixes: Priority Radar, Auto-Close Stream Modal, Dynamic Teachers, Gemini in Settings, Smart Plan AI
+    (function() {
+      function safeRenderRadar() {
+        const listEl = document.getElementById('v2-priority-list');
+        if (!listEl) return;
+        const streamKey = (window.state && window.state.stream) || 'sci';
+        const stObj = (typeof STREAMS !== 'undefined') ? STREAMS[streamKey] : null;
+        if (!stObj || !Array.isArray(stObj.subjects)) return;
+        const doneMap = (window.state && window.state.doneUnits) || {};
+        const unitProg = (window.state && window.state.unitProgress) || {};
+        const ranked = [];
+        stObj.subjects.forEach(s => {
+          (s.units || []).forEach(u => {
+            const isDone = !!doneMap[u.id] || unitProg[u.id] === 2;
+            const gap = isDone ? 0.1 : (unitProg[u.id] === 1 ? 0.5 : 1.0);
+            const coef = s.coef || s.coeff || 1;
+            const score = Number((coef * gap).toFixed(2));
+            if (gap > 0.1) ranked.push({ subj: s.name, coef, title: u.title, score });
+          });
+        });
+        ranked.sort((a, b) => b.score - a.score);
+        const top = ranked.slice(0, 4);
+        listEl.innerHTML = top.length
+          ? top.map((x, i) => '<div class="soft-box row-between" style="padding:10px 12px; font-size:13px;"><div><strong>#' + (i+1) + ' ' + x.subj + '</strong> — ' + x.title + '</div><span class="badge">معامل ' + x.coef + ' • أولوية ' + x.score + '</span></div>').join('')
+          : '<div class="soft-box muted" style="font-size:13px;">أتممت كل الوحدات الأساسية بنجاح!</div>';
+      }
+
+      function renderStreamTeachers() {
+        const box = document.getElementById('v2-settings-teachers');
+        if (!box) return;
+        const k = (window.state && window.state.stream) || 'sci';
+        const common = [
+          '• <strong>الشريعة:</strong> أ. بوسعادي / د. شمس الدين حماش',
+          '• <strong>الأدب العربي:</strong> أ. حيقون أسامة / أ. خالد حماش',
+          '• <strong>الفلسفة:</strong> الأستاذ عادل مقرود',
+          '• <strong>التاريخ والجغرافيا:</strong> أ. محمد العروق / أ. بورنان',
+          '• <strong>الإنجليزية والفرنسية:</strong> منصوري / أمين (وSally للفرنسية)'
+        ];
+        let spec = [];
+        if (k === 'sci') spec = ['• <strong>العلوم الطبيعية:</strong> الأستاذ شاوش فقط', '• <strong>الفيزياء:</strong> الأستاذ عبد اللطيف فقط', '• <strong>الرياضيات:</strong> الأستاذ محمد للرياضيات فقط'];
+        else if (k === 'math' || k === 'tech') spec = ['• <strong>الرياضيات:</strong> الأستاذ محمد للرياضيات فقط', '• <strong>الفيزياء:</strong> الأستاذ عبد اللطيف فقط', '• <strong>التكنولوجيا:</strong> أ. كناز زكرياء / أ. فيلالي'];
+        else if (k === 'gestion') spec = ['• <strong>المحاسبة:</strong> الأستاذ عبد الفتاح', '• <strong>الاقتصاد والقانون:</strong> الأستاذ عباشي', '• <strong>الرياضيات:</strong> الأستاذ محمد للرياضيات فقط'];
+        else spec = ['• <strong>مواد التخصص:</strong> وفق الأساتذة المعتمدين في التبويب'];
+        box.innerHTML = '<div style="font-weight:800; font-size:13px; margin-bottom:4px;">🎓 الأساتذة المعتمدون لشعبتك</div><div class="muted">' + [...spec, ...common].join('<br/>') + '</div>';
+      }
+
+      // Wire Gemini Settings input
+      const gSetIn = document.getElementById('v2-gem-settings-in');
+      const gSetBtn = document.getElementById('v2-gem-settings-btn');
+      const gSetSt = document.getElementById('v2-gem-settings-st');
+      function syncGemSet() {
+        const has = !!(window.state && window.state.apiKey);
+        if (gSetSt) gSetSt.textContent = has ? 'الحالة: متصل بـ Gemini 2.5 Flash ✓' : 'الحالة: يعمل بالوضع المحلي دون مفتاح';
+        if (gSetIn && has && !gSetIn.value) gSetIn.value = window.state.apiKey;
+      }
+      gSetBtn?.addEventListener('click', () => {
+        if (!window.state) return;
+        window.state.apiKey = (gSetIn?.value || '').trim();
+        if (typeof saveState === 'function') saveState();
+        syncGemSet();
+        const inlineSt = document.getElementById('v2-gemini-status');
+        if (inlineSt) inlineSt.textContent = window.state.apiKey ? 'متصل بـ Gemini ✓' : 'الوضع المحلي';
+      });
+
+      // Auto-close #stream-modal on selection & refresh radar/teachers/AI
+      document.addEventListener('click', (e) => {
+        const stBtn = e.target && e.target.closest && e.target.closest('[data-stream]');
+        if (stBtn) {
+          setTimeout(() => {
+            document.getElementById('close-stream')?.click();
+            const sm = document.getElementById('stream-modal');
+            if (sm) sm.classList.remove('open');
+            safeRenderRadar();
+            renderStreamTeachers();
+            // Update AI greeting stream name
+            const meta = document.getElementById('header-meta')?.textContent?.replace('▾','').trim() || '';
+            const aiBox = document.getElementById('ai-messages');
+            if (aiBox && aiBox.firstElementChild && meta) {
+              aiBox.firstElementChild.innerHTML = 'أهلاً بك في <strong>' + meta + '</strong>! كيف أساعدك في وحداتك اليوم؟';
+            }
+          }, 180);
+        }
+        if (e.target && e.target.closest && (e.target.closest('[data-tab="plan"]') || e.target.closest('#open-account'))) {
+          setTimeout(() => { safeRenderRadar(); renderStreamTeachers(); syncGemSet(); }, 100);
+        }
+      });
+
+      // Enhance localAi plan response dynamically if available
+      if (typeof window.localAi === 'function') {
+        const origLocalAi = window.localAi;
+        window.localAi = function(q) {
+          if (q && q.includes('خطة')) {
+            const k = (window.state && window.state.stream) || 'sci';
+            const stObj = (typeof STREAMS !== 'undefined') ? STREAMS[k] : null;
+            if (stObj && Array.isArray(stObj.subjects)) {
+              const s1 = stObj.subjects[0], s2 = stObj.subjects[1], s3 = stObj.subjects[2];
+              const u1 = (s1 && s1.units && s1.units[0]) ? s1.units[0].title : 'الوحدة الأولى';
+              const u2 = (s2 && s2.units && s2.units[0]) ? s2.units[0].title : 'الوحدة الأولى';
+              const u3 = (s3 && s3.units && s3.units[0]) ? s3.units[0].title : 'الوحدة الأولى';
+              return {
+                text: 'خطة مركزة لشعبة ' + (stObj.name || '') + ' بناءً على أعلى المعاملات:',
+                html: '<div class="soft-box" style="font-size:13px; line-height:1.7;">' +
+                  '<strong>اليوم 1 (' + (s1?.name || '') + ' — م ' + (s1?.coef || '') + '):</strong> مراجعة «' + u1 + '» + حل تمرينين.<br/>' +
+                  '<strong>اليوم 2 (' + (s2?.name || '') + ' — م ' + (s2?.coef || '') + '):</strong> تلخيص قوانين «' + u2 + '» + تطبيق منهجي.<br/>' +
+                  '<strong>اليوم 3 (' + (s3?.name || '') + ' — م ' + (s3?.coef || '') + '):</strong> حل حولية بكالوريا في «' + u3 + '» مع فحص الأخطاء.' +
+                  '</div>'
+              };
+            }
+          }
+          return origLocalAi(q);
+        };
+      }
+
+      setTimeout(() => { safeRenderRadar(); renderStreamTeachers(); syncGemSet(); }, 300);
     })();
 
 </script>
